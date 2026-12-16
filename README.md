@@ -5,7 +5,7 @@ D1 database, and is built so a bad run can't do damage: nothing is written until
 
 **Built for:** Ready Membership (Preside Data API) ↔ MailerLite. The CRM side lives in one file,
 `src/connectors/crm.js`. Using a different CRM means replacing that file with one that has the same functions;
-the sync rules, safety gates and MailerLite side stay as they are.
+the sync rules, safety gates and MailerLite side stay as they are. See `docs/CRM_ADAPTER.md` for the methods needed. This is a worked example of safe two-way sync, not a ready-made multi-CRM tool.
 
 **Status:** beta (`1.0.0-beta.18`). Read the code and run it in dry run before trusting it with real data.
 
