@@ -1,7 +1,7 @@
-// Ready Membership CRM connector (Pixl8 Preside Data API).
+// Ready Membership CRM connector (Preside Data API). To support another CRM, replace this file.
 // Source of truth: the CRM's own API reference (/api/data/v1/docs/html/), read 2026-12-09.
 //
-//   VERIFIED LIVE (v0.12.0 and v1.0.0-beta.1):
+//   VERIFIED LIVE:
 //     GET  /entity/contact/{id}/                                   single contact
 //     GET  /entity/contact/?filter.primary_email_address={email}   search
 //     PUT  /entity/contact/{id}/  {first_name, last_name}          update names

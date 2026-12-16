@@ -1,4 +1,4 @@
-// All D1 access. Uses the existing v0.12.0 tables plus `review_items`.
+// All D1 access. Uses the base tables plus `review_items`.
 // No plain-text names or emails are stored: field_snapshots keeps SHA-256 hashes only.
 import { nowIso, sha256Hex, normName, normEmail } from '../engine/normalise.js';
 
@@ -7,9 +7,9 @@ const FIELDS = ['first_name', 'last_name', 'email'];
 const STALE_CLAIM_MS = 15 * 60 * 1000;
 const OP_ACTION = { create: 'create', link: 'link' }; // everything else is an 'update'
 
-// Snapshot hash, identical to v0.12.0 so existing field_snapshots rows keep matching:
+// Snapshot hash, kept stable so existing field_snapshots rows keep matching:
 // HMAC-SHA256(key, JSON.stringify(["crm-mailerlite-name-snapshot-v11", field, value])), hex.
-// v0.12.0 used TEST_ACCESS_TOKEN as the key. SNAPSHOT_HASH_KEY can replace it later, but changing the
+// The original version used TEST_ACCESS_TOKEN as the key. SNAPSHOT_HASH_KEY can replace it later, but changing the
 // key makes every existing snapshot "unknown" (safe: matching names are re-recorded, differences become conflicts).
 export async function fieldHash(key, field, value) {
   const v = field === 'email' ? (normEmail(value) || '') : normName(value);

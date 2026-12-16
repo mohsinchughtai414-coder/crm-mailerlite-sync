@@ -20,7 +20,7 @@ function fakeFetch(handler) {
 }
 const raw = (o = {}) => ({ id: 'c1', first_name: 'Automation', last_name: 'Test', primary_email_address: 'Automation.Test@Example.com', organisation: null, datemodified: '1', ...o });
 
-test('GET single contact: v0.12.0 path, Basic auth, maps fields', async () => {
+test('GET single contact: legacy path, Basic auth, maps fields', async () => {
   const f = fakeFetch(() => [200, raw()]);
   const c = await createCrm(ENV, { fetchImpl: f }).getContact('c1');
   assert.equal(f.calls[0].url, `${BASE}/entity/contact/c1/`);
@@ -99,19 +99,19 @@ test('marketing lists route reads id and label only', async () => {
   assert.equal(f.calls[0].url, `${BASE}/entity/marketinglist/?fields=id,label&pageSize=100`);
 });
 
-// The exact v0.12.0 hashValue(), copied so we can prove existing snapshots still match.
+// The original hashValue(), copied so we can prove existing snapshots still match.
 async function v012Hash(token, field, value) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const r = await crypto.subtle.sign('HMAC', key, enc.encode(JSON.stringify(['crm-mailerlite-name-snapshot-v11', field, value])));
   return Array.from(new Uint8Array(r)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-test('snapshot hashes are identical to v0.12.0 for existing name snapshots', async () => {
+test('snapshot hashes are stable for existing name snapshots', async () => {
   for (const [f, v] of [['first_name', 'Automation'], ['last_name', 'Test'], ['first_name', 'Automation Updated']]) {
     assert.equal(await fieldHash('tok', f, v), await v012Hash('tok', f, v));
   }
 });
-test('v0.12.0 JSON-array allowlist format is accepted', () => {
+test('JSON-array allowlist format is accepted', () => {
   assert.deepEqual(loadConfig({ TEST_EMAIL_ALLOWLIST: '["Automation.Test@example.com"]' }).testEmails, ['automation.test@example.com']);
 });
 

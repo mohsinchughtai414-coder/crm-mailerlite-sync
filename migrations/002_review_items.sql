@@ -1,5 +1,5 @@
 -- v1.0.0 migration. Additive and safe to run more than once.
--- Uses the existing v0.12.0 tables (contact_mappings, field_snapshots, incoming_events,
+-- Uses the base tables (contact_mappings, field_snapshots, incoming_events,
 -- sync_operations, sync_checkpoints, conflicts, sync_runs, audit_log) and adds ONE new table
 -- for review items that don't fit `conflicts` (which only covers name/email/company fields).
 -- No existing table or row is changed.

@@ -1,7 +1,7 @@
-# Deployment guide (staging, dry run)
+# Deployment guide (dry run first)
 
-This deploys v1.0.0-beta.1 in **dry run**. Nothing is written to Ready Membership or MailerLite.
-Keep your v0.12.0 code as a backup before you start.
+This deploys the worker in **dry run**. Nothing is written to Ready Membership or MailerLite.
+Keep a copy of any existing worker code as a backup before you start.
 
 ## 1. D1 database (once)
 Cloudflare → Storage & Databases → D1 → `crm-mailerlite-sync-db` → Console.
@@ -19,7 +19,7 @@ Copy all of `dist/worker.js` → Workers & Pages → `crm-mailerlite-sync` → E
 (If you prefer the command line: `npm install`, then `npx wrangler deploy` after putting your D1 id into `wrangler.toml`.)
 
 ## 3. Variables (Settings → Variables and Secrets)
-Keep everything you already have. v0.12.0 names are reused (`RM_STAGING_BASE`, `RM_STAGING_KEY`,
+Variables used (`RM_STAGING_BASE`, `RM_STAGING_KEY`,
 `ML_API_KEY`, `TEST_ACCESS_TOKEN`, `TEST_EMAIL_ALLOWLIST`). `TEST_CRM_ID_ALLOWLIST`, `TEST_ML_ID_ALLOWLIST`
 and `ML_BASE` are no longer used and can stay.
 
@@ -71,7 +71,7 @@ Change one flag at a time, in this order, and re-run the matching checklist sect
 
 ## Rollback
 - Instant stop: set `DRY_RUN=true`. The Worker goes back to read-only on the next request.
-- Full rollback: Deployments → pick the v0.12.0 deployment → Rollback. The new `sync_*` tables can stay; v0.12.0 ignores them.
+- Full rollback: Deployments → pick the previous deployment → Rollback. The `sync_*` tables can stay.
 
 ## Switching to the live CRM (test mode kept on)
 
@@ -83,7 +83,7 @@ Do these in order. Keep `SYNC_MODE=test` until every live test passes.
    `UPDATE contact_mappings SET status = 'paused' WHERE status = 'active';`
    `DELETE FROM sync_checkpoints WHERE source LIKE 'crm_%';`
 4. Cloudflare: edit `RM_STAGING_BASE` to the live address and `RM_STAGING_KEY` (secret) to the live key. Set `ENVIRONMENT=production`. Deploy.
-5. `GET /health` and `GET /crm/lists` → note the live ids for Daily Focus and Chamber Events (they differ from the test CRM).
+5. `GET /health` and `GET /crm/lists` → note the live list ids (they differ from a test CRM).
 6. Update `LIST_GROUP_MAP` with the live list ids. Deploy.
-7. Sign up your own test inbox on the WordPress Daily Focus form, confirm the email, then `POST /run` → expect `ml_create_subscriber` (or similar) `planned`.
-8. `DRY_RUN=false`, `POST /run` → subscriber appears in MailerLite group Daily Focus. `POST /run` again → nothing new.
+7. Sign up your own test inbox on your website signup form, confirm the email, then `POST /run` → expect `ml_create_subscriber` (or similar) `planned`.
+8. `DRY_RUN=false`, `POST /run` → subscriber appears in MailerLite group. `POST /run` again → nothing new.

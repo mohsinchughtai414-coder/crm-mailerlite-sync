@@ -7,7 +7,7 @@ const createStore = (db) => realCreateStore(db, { hashKey: HASH_KEY });
 
 export function fakeD1() {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('./schema-v0.12.0.sql', import.meta.url), 'utf8')); // existing live tables
+  db.exec(readFileSync(new URL('./schema-base.sql', import.meta.url), 'utf8')); // base tables
   db.exec(readFileSync(new URL('../migrations/002_review_items.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../migrations/002_review_items.sql', import.meta.url), 'utf8')); // run twice: must be repeatable
   return {

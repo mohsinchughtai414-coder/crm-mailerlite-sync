@@ -1,4 +1,4 @@
-// ../../../../../../../../crm-mailerlite-sync/src/config.js
+// src/config.js
 var VERSION = "1.0.0-beta.18";
 function flag(value, fallback = false) {
   if (value === void 0 || value === null || value === "") return fallback;
@@ -68,7 +68,7 @@ function emailInScope(cfg, email) {
   return cfg.testEmails.includes(String(email).trim().toLowerCase());
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/engine/normalise.js
+// src/engine/normalise.js
 function normEmail(email) {
   if (typeof email !== "string") return null;
   const e = email.trim().toLowerCase();
@@ -92,7 +92,7 @@ function nowIso() {
   return (/* @__PURE__ */ new Date()).toISOString();
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/persistence/db.js
+// src/persistence/db.js
 var FIELDS = ["first_name", "last_name", "email"];
 var STALE_CLAIM_MS = 15 * 60 * 1e3;
 var OP_ACTION = { create: "create", link: "link" };
@@ -300,7 +300,7 @@ function createStore(db, { hashKey } = {}) {
   };
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/http/fetchJson.js
+// src/http/fetchJson.js
 var ApiError = class extends Error {
   constructor(message, { status = 0, body = null, uncertain = false, provider = "" } = {}) {
     super(message);
@@ -364,7 +364,7 @@ async function fetchJson(url, { method = "GET", headers = {}, body, provider = "
   }
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/connectors/mailerlite.js
+// src/connectors/mailerlite.js
 var BASE = "https://connect.mailerlite.com/api";
 function createMailerLite(env, { fetchImpl = fetch } = {}) {
   const token = String(env.ML_API_KEY || env.MAILERLITE_API_KEY || "").trim();
@@ -464,7 +464,7 @@ function parseMailerLiteWebhook(payload) {
   return out;
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/connectors/crm.js
+// src/connectors/crm.js
 var CRM_GENERATED = ["first_name", "last_name", "datemodified", "lastupdated_by", "display_name"];
 var UUIDISH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 function crmId(v) {
@@ -614,7 +614,7 @@ function changedFields(a, b) {
   return [...keys].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/engine/decide.js
+// src/engine/decide.js
 var BLOCKED_ML = /* @__PURE__ */ new Set(["unsubscribed", "bounced", "junk"]);
 function decideMlSignup({ sub, mapping, crmMatches, cfg }) {
   const email = normEmail(sub?.email);
@@ -704,7 +704,7 @@ function decideConsent({ source, crm, ml, cfg, event }) {
   return { action: "none" };
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/engine/executor.js
+// src/engine/executor.js
 async function guardedWrite(ctx, { kind, gate, keyParts, ids = {}, mappingId = null, perform, recover, verify }) {
   const { cfg, store } = ctx;
   const target = gate.startsWith("crm") ? "crm" : "mailerlite";
@@ -772,7 +772,7 @@ function errClass(err) {
   return `${err?.provider || "error"}_${err?.status || (err?.uncertain ? "uncertain" : "exception")}`;
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/engine/sync.js
+// src/engine/sync.js
 var sameNames = (a, b) => normName(a.firstName) === normName(b.firstName) && normName(a.lastName) === normName(b.lastName);
 async function handleMlEvent(ctx, { type, subscriber }) {
   const { store, ml, crm } = ctx;
@@ -1097,7 +1097,7 @@ async function reconcilePair(ctx, mapping, prefetched = {}) {
         ids,
         mappingId: m.id,
         perform: () => crm.updateNames(crmC.id, target),
-        // Names must match AND no other CRM field may have changed (same check as v0.12.0).
+        // Names must match AND no other CRM field may have changed (same check as the original version).
         verify: async (r) => r.unexpectedChanged.length === 0 && sameNames(r.after || {}, target)
       });
       okCrm = w.performed && w.verified;
@@ -1245,7 +1245,7 @@ async function runCycle(ctx, source = "cron") {
   return summary;
 }
 
-// ../../../../../../../../crm-mailerlite-sync/src/index.js
+// src/index.js
 var json2 = (body, status = 200) => new Response(JSON.stringify(body, null, 2), { status, headers: { "Content-Type": "application/json" } });
 function buildContext(env, deps = {}) {
   const cfg = loadConfig(env);

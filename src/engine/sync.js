@@ -330,7 +330,7 @@ export async function reconcilePair(ctx, mapping, prefetched = {}) {
       const w = await guardedWrite(ctx, {
         kind: 'crm_update_names', gate: 'crm', keyParts: { crmId: crmC.id, v: m.version, ...target }, ids, mappingId: m.id,
         perform: () => crm.updateNames(crmC.id, target),
-        // Names must match AND no other CRM field may have changed (same check as v0.12.0).
+        // Names must match AND no other CRM field may have changed (same check as the original version).
         verify: async (r) => r.unexpectedChanged.length === 0 && sameNames(r.after || {}, target),
       });
       okCrm = w.performed && w.verified;

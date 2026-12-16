@@ -8,7 +8,7 @@ function flag(value, fallback = false) {
   return String(value).trim().toLowerCase() === 'true';
 }
 
-// Accepts a JSON array (v0.12.0 style: ["a@example.com"]) or a comma-separated list.
+// Accepts a JSON array (["a@example.com"]) or a comma-separated list.
 function list(value) {
   if (!value) return [];
   const v = String(value).trim();

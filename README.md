@@ -1,32 +1,52 @@
-# CRM ↔ MailerLite sync (Ready Membership ↔ MailerLite)
+# CRM ↔ MailerLite sync (starter)
 
-General-purpose version. Configure your own CRM address, secrets and D1 database; nothing here is specific to any one organisation.
+A starting point for keeping a membership CRM and MailerLite in step. It runs as a Cloudflare Worker with a
+D1 database, and is built so a bad run can't do damage: nothing is written until you switch writes on.
 
-Cloudflare Worker + D1. Replaces the n8n workflows. Version `1.0.0-beta.18`.
+**Built for:** Ready Membership (Preside Data API) ↔ MailerLite. The CRM side lives in one file,
+`src/connectors/crm.js`. Using a different CRM means replacing that file with one that has the same functions;
+the sync rules, safety gates and MailerLite side stay as they are.
 
-**Safe by default.** `DRY_RUN=true` and every `ALLOW_*` flag is `false`. In that state the Worker reads both
-systems and records what it *would* do, but writes nothing to either system.
+**Status:** beta (`1.0.0-beta.18`). Read the code and run it in dry run before trusting it with real data.
+
+## What it does
+- A new MailerLite signup creates the matching CRM contact (once, even if MailerLite sends several webhooks).
+- Name and email changes are synced, comparing each side to the last agreed value.
+- Unsubscribes can be mirrored, or sent to a review list (`UNSUBSCRIBE_POLICY`).
+- If both sides change, or anything is uncertain (e.g. a CRM error after a create), nothing is overwritten.
+  It is recorded in `/review` for a person to decide. A failed create is looked up by email, never blindly retried.
+
+## Safe by default
+`DRY_RUN=true` and every `ALLOW_*` flag is `false`. In that state the Worker reads both systems and records
+what it *would* do, but writes nothing. Turn writes on one flag at a time (see `docs/DEPLOYMENT.md`).
 
 ## Layout
 ```
 src/
   index.js                  routes + cron entry
   config.js                 env flags and write gates (all off by default)
-  connectors/mailerlite.js  MailerLite API (documented endpoints only)
-  connectors/crm.js         Ready Membership API (paths copied from the verified v0.12.0 Worker)
+  connectors/mailerlite.js  MailerLite API
+  connectors/crm.js         CRM API (replace this to support another CRM)
   engine/decide.js          pure decision rules (what should happen)
   engine/executor.js        guarded writes: gate → ledger claim → write → read back → audit
   engine/sync.js            signups, name/email sync, consent, the cron cycle
   persistence/db.js         all D1 queries
-migrations/002_review_items.sql  adds review_items only; reuses the existing v0.12.0 tables
-tests/                           simulated tests with synthetic data (node --test)
-dist/worker.js                   single file for copy-paste into the Cloudflare dashboard
-docs/                            deployment guide, live test checklist, open issues
+migrations/                 D1 table for review items (base tables: see tests/schema-base.sql)
+tests/                      simulated tests with synthetic data (node --test)
+dist/worker.js              single file you can paste into the Cloudflare dashboard
+docs/DEPLOYMENT.md          step-by-step deployment
 ```
+
+## Setup in short
+1. `npm install`, then `npm test` (no network needed).
+2. Create a D1 database, run the SQL in `tests/schema-base.sql` and `migrations/002_review_items.sql`.
+3. Put your D1 id in `wrangler.toml`. Set secrets: `RM_STAGING_KEY` (CRM API key), `ML_API_KEY`,
+   `TEST_ACCESS_TOKEN` (protects `/status` and `/review`), `MAILERLITE_WEBHOOK_SECRET`.
+4. Set `RM_STAGING_BASE` to your CRM API address (alias: `CRM_API_BASE_URL`).
+5. Deploy and follow `docs/DEPLOYMENT.md`.
 
 ## Commands
 ```
-npm install
 npm test          # simulated tests, no network
 npm run build     # makes dist/worker.js
 npm run check     # wrangler build check without deploying
@@ -40,3 +60,6 @@ npm run check     # wrangler build check without deploying
    `sync_operations`; read back after writing; anything uncertain goes to `review_items` instead of retrying.
 4. Change detection compares each side with the last agreed value in `field_snapshots` (hashes only, so no
    names or emails are stored in D1). Both sides changed = a row in `conflicts`, nothing is overwritten.
+
+## Licence
+Not set yet. Add a LICENSE file before publishing if you want others to be able to reuse it.
