@@ -19,8 +19,8 @@ Copy all of `dist/worker.js` → Workers & Pages → `crm-mailerlite-sync` → E
 (If you prefer the command line: `npm install`, then `npx wrangler deploy` after putting your D1 id into `wrangler.toml`.)
 
 ## 3. Variables (Settings → Variables and Secrets)
-Variables used (`RM_STAGING_BASE`, `RM_STAGING_KEY`,
-`ML_API_KEY`, `TEST_ACCESS_TOKEN`, `TEST_EMAIL_ALLOWLIST`). `TEST_CRM_ID_ALLOWLIST`, `TEST_ML_ID_ALLOWLIST`
+Variables used (`CRM_API_BASE_URL`, `CRM_API_KEY`,
+`ML_API_KEY`, `ADMIN_TOKEN`, `TEST_EMAIL_ALLOWLIST`). `TEST_CRM_ID_ALLOWLIST`, `TEST_ML_ID_ALLOWLIST`
 and `ML_BASE` are no longer used and can stay.
 
 Add these plain variables (all safe defaults):
@@ -47,7 +47,7 @@ ALLOW_MAILERLITE_WRITES=false
 
 New secret: `MAILERLITE_WEBHOOK_SECRET` (step 5).
 
-Don't change `TEST_ACCESS_TOKEN`. Your existing name snapshots are keyed with it. If you ever must,
+Do not change the admin token (`ADMIN_TOKEN` or `TEST_ACCESS_TOKEN`). Your existing name snapshots are keyed with it. If you ever must,
 the pairs fall back to "no agreed value" and differences go to review rather than being overwritten.
 
 ## 4. Cron trigger
@@ -82,7 +82,7 @@ Do these in order. Keep `SYNC_MODE=test` until every live test passes.
 3. D1 console, retire the test-CRM links and reset the CRM read position:
    `UPDATE contact_mappings SET status = 'paused' WHERE status = 'active';`
    `DELETE FROM sync_checkpoints WHERE source LIKE 'crm_%';`
-4. Cloudflare: edit `RM_STAGING_BASE` to the live address and `RM_STAGING_KEY` (secret) to the live key. Set `ENVIRONMENT=production`. Deploy.
+4. Cloudflare: edit `CRM_API_BASE_URL` to the live address and `CRM_API_KEY` (secret) to the live key. Set `ENVIRONMENT=production`. Deploy.
 5. `GET /health` and `GET /crm/lists` → note the live list ids (they differ from a test CRM).
 6. Update `LIST_GROUP_MAP` with the live list ids. Deploy.
 7. Sign up your own test inbox on your website signup form, confirm the email, then `POST /run` → expect `ml_create_subscriber` (or similar) `planned`.

@@ -20,7 +20,7 @@ ALLOW_MAILERLITE_WRITES = "false"
 ALLOW_CRM_CONTACT_CREATION = "false"
 ALLOW_EMAIL_SYNC = "false"
 CRM_POLL_ENABLED = "false"
-RM_STAGING_BASE = "https://YOUR-CRM-HOST/api/data/v1"
+CRM_API_BASE_URL = "https://YOUR-CRM-HOST/api/data/v1"
 UNSUBSCRIBE_POLICY = "review"
 TEST_EMAIL_ALLOWLIST = ""
 LIST_GROUP_MAP = "{}"
@@ -28,6 +28,6 @@ ML_SIGNUP_GROUP_IDS = ""
 MAX_EVENTS_PER_RUN = "25"
 
 # Secrets (dashboard or `npx wrangler secret put NAME`, never in this file).:
-#   RM_STAGING_KEY, ML_API_KEY, TEST_ACCESS_TOKEN
+#   CRM_API_KEY, ML_API_KEY, ADMIN_TOKEN
 #   MAILERLITE_WEBHOOK_SECRET
-# Do not change TEST_ACCESS_TOKEN casually: existing field_snapshots hashes are keyed with it.
+# Do not change the admin token casually: existing field_snapshots hashes are keyed with it.

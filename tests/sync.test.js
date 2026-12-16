@@ -671,3 +671,11 @@ test('creation off leaves CRM updates on', () => {
   const w = loadConfig(env({ ...LIVE_WRITES, ALLOW_CRM_CONTACT_CREATION: 'false' })).writes;
   assert.equal(w.crm, true); assert.equal(w.crmCreate, false);
 });
+test('ADMIN_TOKEN works as an alias for TEST_ACCESS_TOKEN; the old name wins if both are set', async () => {
+  const deps = { store: createStore(fakeD1()), ml: fakeMl(), crm: fakeCrm() };
+  const get = (e, tok) => handleFetch(new Request('https://w.example/status', { headers: { Authorization: 'Bearer ' + tok } }), e, null, deps);
+  assert.equal((await get(env({ ADMIN_TOKEN: 'new' }), 'new')).status, 200);
+  assert.equal((await get(env({ ADMIN_TOKEN: 'new' }), 'wrong')).status, 401);
+  assert.equal((await get(env({ TEST_ACCESS_TOKEN: 'old', ADMIN_TOKEN: 'new' }), 'old')).status, 200);
+  assert.equal((await get(env({ TEST_ACCESS_TOKEN: 'old', ADMIN_TOKEN: 'new' }), 'new')).status, 401);
+});

@@ -3,7 +3,7 @@
 // Routes
 //   GET  /health                   no auth, returns version and gate status only
 //   POST /webhooks/mailerlite      MailerLite webhook (HMAC signature required)
-//   GET  /status                   Bearer TEST_ACCESS_TOKEN: counts, gates, recent audit
+//   GET  /status                   Bearer ADMIN_TOKEN (or TEST_ACCESS_TOKEN): counts, gates, recent audit
 //   GET  /review                   Bearer: open review items
 //   POST /review/{id}/resolve      Bearer: mark a review item resolved
 //   POST /conflicts/{id}/resolve   Bearer: mark a field conflict resolved
@@ -34,7 +34,7 @@ export function buildContext(env, deps = {}) {
   };
   return {
     cfg, meter,
-    store: deps.store || createStore(env.DB, { hashKey: env.SNAPSHOT_HASH_KEY || env.TEST_ACCESS_TOKEN }),
+    store: deps.store || createStore(env.DB, { hashKey: env.SNAPSHOT_HASH_KEY || env.TEST_ACCESS_TOKEN || env.ADMIN_TOKEN }),
     ml: deps.ml || createMailerLite(env, { fetchImpl }),
     crm: deps.crm || createCrm(env, { fetchImpl }),
     report: [],
@@ -42,7 +42,7 @@ export function buildContext(env, deps = {}) {
 }
 
 async function authorised(request, env) {
-  const expected = env.TEST_ACCESS_TOKEN;
+  const expected = env.TEST_ACCESS_TOKEN || env.ADMIN_TOKEN; // ADMIN_TOKEN is the clearer name; the old name wins if both are set
   const header = request.headers.get('Authorization') || '';
   if (!expected || !header.startsWith('Bearer ')) return false;
   const [a, b] = await Promise.all([sha256Hex(header.slice(7)), sha256Hex(expected)]);

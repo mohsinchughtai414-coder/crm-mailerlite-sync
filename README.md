@@ -40,9 +40,9 @@ docs/DEPLOYMENT.md          step-by-step deployment
 ## Setup in short
 1. `npm install`, then `npm test` (no network needed).
 2. Create a D1 database, run the SQL in `tests/schema-base.sql` and `migrations/002_review_items.sql`.
-3. Put your D1 id in `wrangler.toml`. Set secrets: `RM_STAGING_KEY` (CRM API key), `ML_API_KEY`,
-   `TEST_ACCESS_TOKEN` (protects `/status` and `/review`), `MAILERLITE_WEBHOOK_SECRET`.
-4. Set `RM_STAGING_BASE` to your CRM API address (alias: `CRM_API_BASE_URL`).
+3. Put your D1 id in `wrangler.toml`. Set secrets: `CRM_API_KEY`, `ML_API_KEY`,
+   `ADMIN_TOKEN` (protects `/status` and `/review`; the older name `TEST_ACCESS_TOKEN` also works), `MAILERLITE_WEBHOOK_SECRET`.
+4. Set `CRM_API_BASE_URL` to your CRM API address (the older `RM_STAGING_BASE` also works) and `CRM_API_KEY` for the key (older: `RM_STAGING_KEY`).
 5. Deploy and follow `docs/DEPLOYMENT.md`.
 
 ## Commands
@@ -62,4 +62,4 @@ npm run check     # wrangler build check without deploying
    names or emails are stored in D1). Both sides changed = a row in `conflicts`, nothing is overwritten.
 
 ## Licence
-Not set yet. Add a LICENSE file before publishing if you want others to be able to reuse it.
+MIT. See `LICENSE`.

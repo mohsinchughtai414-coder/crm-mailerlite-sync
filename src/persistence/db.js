@@ -21,7 +21,7 @@ export async function fieldHash(key, field, value) {
 
 export function createStore(db, { hashKey } = {}) {
   if (!db) throw new Error('D1 binding DB is missing');
-  if (!hashKey) throw new Error('snapshot hash key missing (SNAPSHOT_HASH_KEY or TEST_ACCESS_TOKEN)');
+  if (!hashKey) throw new Error('snapshot hash key missing (SNAPSHOT_HASH_KEY, TEST_ACCESS_TOKEN or ADMIN_TOKEN)');
   const hash = (field, value) => fieldHash(hashKey, field, value);
   const one = (sql, ...a) => db.prepare(sql).bind(...a).first();
   const all = async (sql, ...a) => (await db.prepare(sql).bind(...a).all()).results || [];
