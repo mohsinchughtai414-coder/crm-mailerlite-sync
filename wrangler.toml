@@ -27,7 +27,7 @@ LIST_GROUP_MAP = "{}"
 ML_SIGNUP_GROUP_IDS = ""
 MAX_EVENTS_PER_RUN = "25"
 
-# Secrets (dashboard or `npx wrangler secret put NAME`, never in this file). Same names as v0.12.0:
-#   RM_STAGING_KEY, ML_API_KEY, TEST_ACCESS_TOKEN   (already set)
-#   MAILERLITE_WEBHOOK_SECRET                        (new)
+# Secrets (dashboard or `npx wrangler secret put NAME`, never in this file).:
+#   RM_STAGING_KEY, ML_API_KEY, TEST_ACCESS_TOKEN
+#   MAILERLITE_WEBHOOK_SECRET
 # Do not change TEST_ACCESS_TOKEN casually: existing field_snapshots hashes are keyed with it.

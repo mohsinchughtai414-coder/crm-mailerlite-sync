@@ -225,8 +225,8 @@ test('runCycle survives a failing event and retries it later', async () => {
   assert.equal(d1.raw.prepare("SELECT status FROM incoming_events").get().status, 'retryable');
 });
 
-// ---------- existing v0.12.0 data ----------
-test('existing v0.12.0 mapping with matching snapshot hashes is picked up, not duplicated', async () => {
+// ---------- pre-existing data ----------
+test('pre-existing mapping with matching snapshot hashes is picked up, not duplicated', async () => {
   const d1 = fakeD1();
   const { fieldHash } = await import('../src/persistence/db.js');
   d1.raw.exec(`INSERT INTO contact_mappings (crm_contact_id, mailerlite_subscriber_id) VALUES ('c1','s1')`);
