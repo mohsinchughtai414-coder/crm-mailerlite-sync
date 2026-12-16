@@ -9,6 +9,10 @@ the sync rules, safety gates and MailerLite side stay as they are. See `docs/CRM
 
 **Status:** beta (`1.0.0-beta.18`). Read the code and run it in dry run before trusting it with real data.
 
+## What has been tried live
+Tried against a real Ready Membership CRM: reading and searching contacts, updating names, creating contacts.
+Documented in the CRM API reference but **not tried live**: marketing list signups and the suppression ("no emails") list. Treat those as untested.
+
 ## What it does
 - A new MailerLite signup creates the matching CRM contact (once, even if MailerLite sends several webhooks).
 - Name and email changes are synced, comparing each side to the last agreed value.
