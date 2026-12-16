@@ -1,0 +1,19 @@
+{
+  "name": "crm-mailerlite-sync",
+  "version": "1.0.0-beta.1",
+  "description": "Two-way sync between a Ready Membership CRM and MailerLite on Cloudflare Workers",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "esbuild src/index.js --bundle --format=esm --platform=neutral --outfile=dist/worker.js",
+    "check": "wrangler deploy --dry-run --outdir .wrangler/check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.172.1"
+  },
+  "type": "module"
+}

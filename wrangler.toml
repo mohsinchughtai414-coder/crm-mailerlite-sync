@@ -1,0 +1,33 @@
+name = "crm-mailerlite-sync"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crm-mailerlite-sync-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+ENVIRONMENT = "staging"
+SYNC_MODE = "test"
+DRY_RUN = "true"
+ALLOW_EXTERNAL_WRITES = "false"
+ALLOW_CRM_WRITES = "false"
+ALLOW_MAILERLITE_WRITES = "false"
+ALLOW_CRM_CONTACT_CREATION = "false"
+ALLOW_EMAIL_SYNC = "false"
+CRM_POLL_ENABLED = "false"
+RM_STAGING_BASE = "https://YOUR-CRM-HOST/api/data/v1"
+UNSUBSCRIBE_POLICY = "review"
+TEST_EMAIL_ALLOWLIST = ""
+LIST_GROUP_MAP = "{}"
+ML_SIGNUP_GROUP_IDS = ""
+MAX_EVENTS_PER_RUN = "25"
+
+# Secrets (dashboard or `npx wrangler secret put NAME`, never in this file). Same names as v0.12.0:
+#   RM_STAGING_KEY, ML_API_KEY, TEST_ACCESS_TOKEN   (already set)
+#   MAILERLITE_WEBHOOK_SECRET                        (new)
+# Do not change TEST_ACCESS_TOKEN casually: existing field_snapshots hashes are keyed with it.
